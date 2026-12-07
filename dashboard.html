@@ -20,9 +20,6 @@
   .brand span{color:var(--accent)}
   .updated{color:var(--ink-2);font-size:14px;margin-top:2px}
   .period-label{color:var(--ink-2);font-size:14px;margin-left:4px}
-  .pick{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--ink-2);font-size:14px}
-  .pick select{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:8px 12px;border-radius:999px;cursor:pointer;max-width:100%}
-  .pick select:hover{border-color:var(--accent)}
   .note{color:var(--ink-3);font-size:12px;margin-top:6px;line-height:1.35}
   .post-note{color:var(--ink-2);font-size:13px;border-top:1px solid var(--line);padding-top:10px}
   .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
@@ -136,6 +133,46 @@
     .seg{max-width:100%}
     .donut-row{justify-content:center}
   }
+  .range{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-size:14px;color:var(--ink-2)}
+  .range.on{display:inline-flex}
+  .range input{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 10px;font:inherit;font-size:14px;color:var(--ink)}
+  .range input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  .range .qb{border:0;background:transparent;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:5px 8px;border-radius:999px}
+  .range .qb:hover{background:var(--accent-soft)}
+  .step{border:1px solid var(--line);background:var(--card);width:34px;height:34px;border-radius:50%;cursor:pointer;color:var(--ink-2);font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+  .step:hover{border-color:var(--accent);color:var(--accent)} .step:disabled{opacity:.35;cursor:default}
+  .weeks-note{grid-column:span 12;color:var(--ink-2);font-size:13px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin-top:-4px}
+  .all,.pins,.note-card,.gk{grid-column:span 12}
+  .pin-list{display:grid;gap:10px}
+  .pin-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+  .pin-row:first-child{border-top:0}
+  .pin-row .n{font-weight:700;color:var(--accent)}
+  .pin-row .t{font-weight:600;line-height:1.35}
+  .pin-row .t small{display:block;font-weight:400;color:var(--ink-2);font-size:13px;margin-top:3px}
+  .pin-row .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+  .pin-row .v small{display:block;font-weight:400;color:var(--ink-3);font-size:12px}
+  .all-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 16px;margin-bottom:14px}
+  .all-head input{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;min-width:220px;color:var(--ink)}
+  .sum-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-bottom:18px}
+  .sum-tiles div{background:var(--bg);border-radius:12px;padding:10px 12px}
+  .sum-tiles .t-label{color:var(--ink-2);font-size:12.5px;line-height:1.25;min-height:2.5em}
+  .sum-tiles .t-val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+  .sum-tiles .t-sub{font-size:12px}
+  .ptable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+  .ptable th{color:var(--ink-3);font-weight:600;font-size:12px;text-align:right;padding:0 0 10px 12px;white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--card)}
+  .ptable th:hover{color:var(--accent)}
+  .ptable th.l,.ptable td.l{text-align:left}
+  .ptable th[aria-sort="descending"]::after{content:" ↓";color:var(--accent)}
+  .ptable th[aria-sort="ascending"]::after{content:" ↑";color:var(--accent)}
+  .ptable td{text-align:right;padding:9px 0 9px 12px;border-top:1px solid var(--line);white-space:nowrap;vertical-align:top}
+  .ptable td.topic{white-space:normal;min-width:220px;max-width:340px;font-weight:600;line-height:1.35}
+  .ptable td.note{white-space:normal;min-width:200px;max-width:300px;color:var(--ink-2);font-size:13px;line-height:1.35}
+  .ptable td.best{color:var(--accent);font-weight:700}
+  .ptable tr:hover td{background:#f7f2ea}
+  .ptable-wrap{overflow:auto;max-height:640px}
+  .more{margin-top:12px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+  .more:hover{border-color:var(--accent);color:var(--accent)}
+  .link-btn{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
   html.embed header{display:none}
   html.embed .wrap{padding-top:8px}
 </style>
@@ -158,15 +195,17 @@
       <button data-v="max" aria-pressed="false">MAX</button>
       <button data-v="pin" aria-pressed="false">Pinterest</button>
       <button data-v="vk" aria-pressed="false">ВКонтакте</button>
-      <button data-v="yt" aria-pressed="false">YouTube</button>
     </div>
     <div class="seg" id="period" role="group" aria-label="Период">
       <button data-v="week" aria-pressed="true">неделя</button>
       <button data-v="month" aria-pressed="false">месяц</button>
-      <button data-v="custom" aria-pressed="false">свой период</button>
+      <button data-v="range" aria-pressed="false">свои даты</button>
       <button data-v="all" aria-pressed="false">все время</button>
     </div>
-    <span class="pick" id="period-pick"></span>
+    <span id="stepper" style="display:inline-flex;gap:6px"><button class="step" id="step-prev" type="button" aria-label="Предыдущий период">‹</button><button class="step" id="step-next" type="button" aria-label="Следующий период">›</button></span>
+    <span class="period-label" id="period-label"></span>
+    <span class="period-label" id="src-note" style="display:none;color:#9a4a2a"></span>
+    <span class="range" id="range"><span>с</span><input type="date" id="r-from" aria-label="С даты"><span>по</span><input type="date" id="r-to" aria-label="По дату"><button class="qb" type="button" data-q="7">7 дней</button><button class="qb" type="button" data-q="14">14 дней</button><button class="qb" type="button" data-q="30">30 дней</button></span>
     <div class="spacer"></div>
     <button class="refresh" id="refresh" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
@@ -181,6 +220,14 @@
       <section class="card kpi" id="kpi-reach"></section>
       <section class="card kpi" id="kpi-er"></section>
     </div>
+
+    <div class="weeks-note" id="weeks-note" style="display:none"></div>
+
+    <section class="card gk" id="gk-card" style="display:none">
+      <h2>Заявки и выручка из SMM</h2>
+      <div class="sub" id="gk-sub"></div>
+      <div id="gk"></div>
+    </section>
 
     <section class="card insights" id="insights-card">
       <h2>Выводы</h2>
@@ -229,8 +276,27 @@
 
     <section class="card top">
       <h2>Топ публикаций</h2>
-      <div class="sub">три лучшие по просмотрам за период · по журналу «Контент»</div>
+      <div class="sub">три лучшие по просмотрам за период · по журналу «Контент» · <button class="link-btn" type="button" id="to-all">все публикации ↓</button></div>
       <div class="posts" id="posts"></div>
+    </section>
+
+    <section class="card pins" id="pins-card">
+      <h2>Популярные пины</h2>
+      <div class="sub">Pinterest считает показы пина за всё время, поэтому пины не привязаны к датам и не входят в анализ публикаций по периодам</div>
+      <div id="pins"></div>
+    </section>
+
+    <section class="card note-card" id="max-note" style="display:none">
+      <h2>Публикации в MAX</h2>
+      <div class="sub" style="margin:0">В MAX выходят те же публикации, что в Telegram, а статистики по отдельным постам там нет. Поэтому публикации MAX не разбираем отдельно: смотрите их во вкладке Telegram. Здесь остаются подписчики, лиды и охваты из еженедельной статистики.</div>
+    </section>
+
+    <section class="card all" id="all-card">
+      <div class="all-head"><div><h2>Все публикации</h2><div class="sub" id="all-sub" style="margin-bottom:0"></div></div>
+        <input type="search" id="all-q" placeholder="Поиск по теме или выводу" aria-label="Поиск по публикациям"></div>
+      <div class="sum-tiles" id="all-sum"></div>
+      <div class="ptable-wrap"><table class="ptable" id="all-table"></table></div>
+      <div id="all-more"></div>
     </section>
   </main>
 </div>
@@ -255,7 +321,7 @@
 ВКОНТАКТЕ
 Подписчики,20166
 Прирост подписчиков,2249
-Просмотры,1600000
+Просмотры,16000000
 Охват,638100
 Посещения профиля,4700
 Лиды,40
@@ -352,7 +418,7 @@ var SHEET_NAMES = {
 var CACHE_KEY = "vastu-dashboard-cache-v2";
 
 /* ===== Справочники ===== */
-var NETS = { ig:"Instagram", tg:"Telegram", max:"MAX", pin:"Pinterest", vk:"ВКонтакте", yt:"YouTube" };
+var NETS = { ig:"Instagram", tg:"Telegram", max:"MAX", pin:"Pinterest", vk:"ВКонтакте" };
 var NET_IDS = Object.keys(NETS);
 function netKey(s){
   s = String(s||"").toLowerCase().replace(/[^a-zа-яё]/g,"");
@@ -362,11 +428,10 @@ function netKey(s){
   if (/^(max$|макс$)/.test(s)) return "max";
   if (/^(tg$|тг$|telegr|телегр)/.test(s)) return "tg";
   if (/^(pinterest|пинтерест)/.test(s)) return "pin";
-  if (/^(youtube|ютуб|yt$)/.test(s)) return "yt";
   return null; // другие сети в таблице игнорируем
 }
 var FORMATS = [
-  { key:"reels",   label:"Видео и рилс",    color:"#3e6d65" },
+  { key:"reels",   label:"Рилс",    color:"#3e6d65" },
   { key:"posts",   label:"Посты",   color:"#d4a06a" },
   { key:"stories", label:"Stories", color:"#c96f4a" }
 ];
@@ -425,6 +490,7 @@ function parseMonth(s){
 /* ===== Листы статистики: показатели в строках, периоды в столбцах, блоки по соцсетям ===== */
 function metricKey(name){
   var l=name.toLowerCase();
+  if (l.indexOf("getcourse")>=0) return null;          // разбивка GetCourse берётся с отдельного листа
   if (l.indexOf("прирост")===0) return "growth";
   if (l.indexOf("подписчик")===0) return "followers";
   if (l.indexOf("подписк")===0) return "subs";
@@ -433,15 +499,14 @@ function metricKey(name){
   if (l.indexOf("охват")===0) return "reach";
   if (l.indexOf("просмотр")===0) return "views";
   if (l.indexOf("вовлеч")>=0) return (/%|er/.test(l)) ? "erPct" : "engagement";
-  if (/getcourse|выручк|регистрац|оплат/.test(l)) return null;   // строки GetCourse дашборд пока не показывает
-  if (/^лиды|^заявки\s*\/\s*лиды/.test(l)) return "leads";
+  if (/лид|заявк/.test(l)) return "leads";
   if (/переход|нажати/.test(l)) return "clicks";
   if (/истори|stories|сторис/.test(l)) return "stories";
   if (l.indexOf("количество постов")>=0) return "posts";
-  if (l.indexOf("количество публикаций")>=0 || l.indexOf("количество видео")>=0) return "pubs";
+  if (l.indexOf("количество публикаций")>=0) return "pubs";
   return null;
 }
-function wide(text, kind){
+function wide(text, kind, keepAll){
   var rows=parseCSV(text); if (!rows.length) return [];
   var h=0;
   for (var i=0;i<Math.min(rows.length,5);i++) if (/показател/i.test(rows[i][0])) { h=i; break; }
@@ -481,7 +546,36 @@ function wide(text, kind){
   periods.forEach(function(p){
     p.filled = ok(p.total.leads) || NET_IDS.some(function(n){ var o=p.nets[n]; return o && Object.keys(o).length; });
   });
-  return periods.filter(function(p){ return p.filled; });
+  return keepAll ? periods : periods.filter(function(p){ return p.filled; });
+}
+
+/* ===== Лист GetCourse: заявки, оплаты и выручка из SMM по неделям ===== */
+var GK_NET = { "instagram":"ig", "telegram":"tg", "вконтакте":"vk", "vk":"vk", "max":"max", "pinterest":"pin" };
+function gkTable(text){
+  var rows=parseCSV(text), out=[]; if (!rows.length) return out;
+  var h=-1; for (var i=0;i<Math.min(rows.length,5);i++) if (/недел/i.test(rows[i][0]||"")) { h=i; break; }
+  if (h<0) return out;
+  var H=rows[h].map(function(x){ return String(x).toLowerCase(); });
+  function ci(re, def){ for (var k=0;k<H.length;k++) if (re.test(H[k])) return k; return def; }
+  var iR=ci(/регистрации(\s*всего|\s*\(беспл)/,2), iU=ci(/уникальн/,-1), iO=ci(/заявки на покупку|^заказы$/,iU>=0?4:3), iP=ci(/оплат/,iU>=0?5:4), iV=ci(/выручка/,iU>=0?6:5);
+  var y=new Date().getFullYear();
+  rows.slice(h+1).forEach(function(r){
+    var m=String(r[0]||"").match(/(\d{1,2})\.(\d{1,2})\s*[-–]\s*(\d{1,2})\.(\d{1,2})/); if (!m) return;
+    var st=new Date(y, m[2]-1, +m[1]); if (st>new Date(Date.now()+40*86400000)) st.setFullYear(y-1);
+    var name=String(r[1]||"").trim(), key = /всего/i.test(name) ? "total" : (GK_NET[name.toLowerCase()] || "other");
+    out.push({ start:st, net:key, name:name, regs:num(r[iR]), uniq: iU>=0?num(r[iU]):NaN, orders:num(r[iO]), paid:num(r[iP]), revenue:num(r[iV]) });
+  });
+  return out;
+}
+function mergeGK(W, gk){
+  gk.forEach(function(g){
+    var p=W.filter(function(x){ return x.start.getTime()===g.start.getTime(); })[0]; if (!p) return;
+    p.gk=p.gk||{};
+    p.gk[g.net]={ regs:g.regs, uniq:g.uniq, orders:g.orders, paid:g.paid, revenue:g.revenue, name:g.name };
+    var L=(ok(g.uniq)?g.uniq:(ok(g.regs)?g.regs:0))+(ok(g.orders)?g.orders:0);   // лиды = уникальные регистрации + заявки на покупку
+    if (g.net==="total"){ if (!ok(p.total.leads)) { p.total.leads=L; p.leadsFromGK=true; } }
+    else if (g.net!=="other"){ var o=p.nets[g.net]=p.nets[g.net]||{}; if (!ok(o.leads)) { o.leads=L; p.leadsFromGK=true; } }
+  });
 }
 
 /* ===== Журнал публикаций ===== */
@@ -496,7 +590,8 @@ var K = {
   date:["дата","date"], net:["соцсет","сеть","платформ","площадк","network"],
   reach:["охват","reach"], views:["просмотр","view"],
   likes:["лайк","like"], comments:["коммент","comment"], saves:["сохран","save"], reactions:["реакц","reaction"],
-  format:["формат","format"], topic:["тема","заголов","topic"], note:["вывод","итог"]
+  format:["формат","format"], topic:["тема","заголов","topic"], note:["вывод","итог"],
+  reposts:["репост","repost","поделил"], subs:["подписк"], clicks:["переход","клик"]
 };
 function contentTable(text){
   var rows=parseCSV(text); if (!rows.length) return [];
@@ -507,10 +602,10 @@ function contentTable(text){
   var out=[];
   rows.slice(h+1).forEach(function(r, idx){
     var net=netKey(r[c.net]); if (!net) return;
-    if (c.topic>=0 && /\bpinned an? (photo|video|message|poll|album|file|post)\b/i.test(r[c.topic]||"")) return;  // служебное «закрепил» из Telegram
     function g(k){ return c[k]>=0 ? num(r[c[k]]) : NaN; }
     var o={ net:net, order:idx, date:parseDate(r[c.date]), views:g("views"), reach:g("reach"),
       likes:g("likes"), comments:g("comments"), saves:g("saves"), reactions:g("reactions"),
+      reposts:g("reposts"), subs:g("subs"), clicks:g("clicks"),
       formatRaw:r[c.format]||"", topic:c.topic>=0?r[c.topic]:"", note:c.note>=0?r[c.note]:"" };
     o.format=fmtKey(o.formatRaw);
     if (!ok(o.reach)) o.reach=o.views;      // охвата в журнале нет — берём просмотры
@@ -521,10 +616,28 @@ function contentTable(text){
 
 /* ===== Состояние ===== */
 var DATA = { weekly:[], monthly:[], content:[] };
-var state = { net:"all", period:"week", stamp:null, live:false, pickW:null, pickM:null, cFrom:null, cTo:null };
+var state = { net:"all", period:"week", stamp:null, live:false, off:0, rFrom:null, rTo:null, histEnd:null,
+  sort:"date", dir:-1, q:"", showAll:false };
+var DAY=86400000;
+function dayStart(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function addDays(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function isoD(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function fromIso(v){ var m=String(v||"").match(/^(\d{4})-(\d\d)-(\d\d)$/); return m?new Date(+m[1],m[2]-1,+m[3]):null; }
+function overlap(cols, a, bExcl){ return cols.filter(function(p){ return p.start<bExcl && p.end>a; }); }
+function lastDataDay(){
+  var d=null; DATA.content.forEach(function(r){ if (r.date && (!d || r.date>d)) d=r.date; });
+  var W=DATA.weekly; if (!d && W.length) d=addDays(W[W.length-1].end,-1);
+  var t=dayStart(new Date()); return d && d<t ? d : t;
+}
+function ensureRange(){
+  if (state.rFrom && state.rTo) return;
+  var to=lastDataDay(); state.rTo=to; state.rFrom=addDays(to,-6);
+}
 
 function applyCSV(csv, at, live){
-  var w=wide(csv.weekly||"","weekly"), m=wide(csv.monthly||"","monthly"), ct=contentTable(csv.content||"");
+  var w=wide(csv.weekly||"","weekly",true), m=wide(csv.monthly||"","monthly"), ct=contentTable(csv.content||"");
+  if (csv.gk) mergeGK(w, gkTable(csv.gk));
+  w=w.filter(function(p){ return p.filled || p.gk; });
   if (!w.length && !m.length) return false;
   DATA.weekly=w; DATA.monthly=m; DATA.content=ct;
   state.stamp=at; state.live=live;
@@ -639,39 +752,42 @@ function erPost(rows){
   return b>0 ? a/b*100 : NaN;
 }
 
-/* Последняя закончившаяся неделя: текущую, ещё не заполненную целиком, по умолчанию не показываем. */
-function lastDoneWeek(W){
-  var t=new Date(); t=new Date(t.getFullYear(), t.getMonth(), t.getDate()+1);
-  for (var i=W.length-1;i>=0;i--) if (W[i].end<=t) return i;
-  return W.length-1;
-}
 /* Текущий и прошлый период. */
 function periodSel(){
   var W=DATA.weekly, M=DATA.monthly, P=state.period, s={};
-  if (P==="week"){
-    if (!W.length) return null;
-    var wi = state.pickW!=null && state.pickW<W.length ? state.pickW : lastDoneWeek(W), w=W[wi];
-    s.cur=[w]; s.prev=wi>0?[W[wi-1]]:null;
-    s.ctx="к прошлой неделе"; s.noPrev="первая неделя в таблице";
-    s.title=dayRange(w.start, w.end);
-    s.from=w.start; s.to=w.end;
-  } else if (P==="month"){
-    if (!M.length) return null;
-    var mi = state.pickM!=null && state.pickM<M.length ? state.pickM : M.length-1, m=M[mi];
-    s.cur=[m]; s.prev=mi>0?[M[mi-1]]:null;
-    s.ctx=s.prev ? "к "+MON_DAT[s.prev[0].start.getMonth()] : ""; s.noPrev="первый месяц в таблице";
-    s.title=MON_NOM[m.start.getMonth()]+" "+m.start.getFullYear();
-    s.from=m.start; s.to=m.end;
-  } else if (P==="custom"){
-    if (!W.length) return null;
-    var a = state.cFrom!=null && state.cFrom<W.length ? state.cFrom : Math.max(0, lastDoneWeek(W)-3);
-    var z = state.cTo!=null && state.cTo<W.length ? state.cTo : lastDoneWeek(W);
-    if (a>z){ var t=a; a=z; z=t; }
-    var len=z-a+1;
-    s.cur=W.slice(a, z+1); s.prev = a-len>=0 ? W.slice(a-len, a) : null;
-    s.ctx="к предыдущим "+len+" "+plural(len,"неделе","неделям","неделям"); s.noPrev="раньше в таблице данных нет";
-    s.title=dayRange(W[a].start, W[z].end);
-    s.from=W[a].start; s.to=W[z].end; s.range=[a,z];
+  state.histEnd=null;
+  if (P==="week" || P==="month"){
+    var G = P==="week" ? W : M;
+    if (!G.length) return null;
+    state.off=Math.max(0, Math.min(G.length-1, state.off));
+    var idx=G.length-1-state.off, g=G[idx];
+    state.histEnd=idx;
+    s.cur=[g]; s.prev=idx>0?[G[idx-1]]:null;
+    s.from=g.start; s.to=g.end;
+    if (s.prev){ s.pFrom=s.prev[0].start; s.pTo=s.prev[0].end; }
+    if (P==="week"){
+      s.ctx="к прошлой неделе"; s.noPrev="первая неделя в таблице";
+      s.title=dayRange(g.start, g.end);
+    } else {
+      s.ctx=s.prev ? "к "+MON_DAT[s.prev[0].start.getMonth()] : ""; s.noPrev="первый месяц в таблице";
+      s.title=MON_NOM[g.start.getMonth()]+" "+g.start.getFullYear();
+    }
+    s.canPrev=idx>0; s.canNext=state.off>0;
+  } else if (P==="range"){
+    ensureRange();
+    var a=dayStart(state.rFrom), b=addDays(dayStart(state.rTo),1);
+    if (b<=a){ var t=a; a=addDays(b,-1); b=addDays(t,1); }
+    var len=Math.round((b-a)/DAY);
+    s.from=a; s.to=b; s.len=len;
+    s.cur=overlap(W,a,b);
+    s.pFrom=addDays(a,-len); s.pTo=a;
+    var pv=overlap(W,s.pFrom,s.pTo).filter(function(p){ return s.cur.indexOf(p)<0; });
+    s.prev=pv.length?pv:null;
+    s.ctx="к прошлым "+len+" "+plural(len,"дню","дням","дням");
+    s.noPrev = s.cur.length ? "период короче недели: сравниваем публикации ниже" : "";
+    s.title=dayRange(a,b)+" · "+len+" "+plural(len,"день","дня","дней");
+    if (s.cur.length) state.histEnd=W.indexOf(s.cur[s.cur.length-1]);
+    s.canPrev=true; s.canNext=b<=dayStart(new Date());
   } else {
     var lastEnd = M.length ? M[M.length-1].end : null;
     s.cur=M.concat(W.filter(function(w){ return !lastEnd || w.start>=lastEnd; }));
@@ -824,7 +940,19 @@ function render(){
   else up.textContent = st ? "обновлено "+st.getDate()+" "+MON_GEN[st.getMonth()] : "обновлено сегодня";
 
   var s=periodSel();
-  renderPick(s);
+  document.getElementById("period-label").textContent = s ? s.title : "";
+  var P=state.period, rg=document.getElementById("range");
+  rg.classList.toggle("on", P==="range");
+  document.getElementById("stepper").style.display = (P==="all"||!s) ? "none" : "inline-flex";
+  if (s){ document.getElementById("step-prev").disabled=!s.canPrev; document.getElementById("step-next").disabled=!s.canNext; }
+  if (P==="range"){ document.getElementById("r-from").value=isoD(s.from); document.getElementById("r-to").value=isoD(addDays(s.to,-1)); }
+  var wn=document.getElementById("weeks-note");
+  if (P==="range" && s){
+    wn.style.display="";
+    wn.innerHTML = s.cur.length
+      ? "Подписчики, лиды, охваты и выводы считаются по неделям из таблицы, которые задевают эти даты: <b>"+s.cur.map(function(p){ return dayRange(p.start,p.end); }).join(", ")+"</b>. Публикации, топ и форматы ниже считаются точно за выбранные дни."
+      : "За эти даты в недельной статистике пока нет цифр. Публикации ниже считаются точно за выбранные дни.";
+  } else wn.style.display="none";
   var ids=["followers","leads","reach","er"];
   if (!s){
     ids.forEach(function(id){ document.getElementById("kpi-"+id).innerHTML=kpiHTML("—","—",'<div class="delta flat"><span class="ctx">нет данных за период</span></div>'); });
@@ -866,9 +994,14 @@ function render(){
   });
 
   // публикации за период
-  var c=DATA.content.filter(function(r){ return state.net==="all" || r.net===state.net; });
+  var c=DATA.content.filter(function(r){ return !NO_DATED[r.net] && (state.net==="all" || r.net===state.net); });
   if (s && s.from) c=c.filter(function(r){ return r.date && r.date>=s.from && r.date<s.to; });
   renderInsights(s, c.length);
+  renderGK(s);
+  var noPosts = !!NO_DATED[state.net];
+  ["mix","bars","top","all"].forEach(function(cl){ var el=document.querySelector("section.card."+cl); if(el) el.style.display = noPosts ? "none" : ""; });
+  document.getElementById("max-note").style.display = state.net==="max" ? "" : "none";
+  renderPins();
   renderEff(s);
 
   var counts=FORMATS.map(function(f){ return { key:f.key, label:f.label, color:f.color, n:c.filter(function(r){return r.format===f.key;}).length }; });
@@ -905,6 +1038,108 @@ function render(){
       (withReach.length>1?'<div><b>×'+pct(ratio)+'</b><span>к среднему</span></div>':"")+'</div>'+
       (p.note?'<div class="post-note">'+esc(p.note)+'</div>':"")+'</article>';
   }).join("") : '<div class="empty">В журнале «Контент» нет публикаций за этот период</div>';
+
+  var pc=null;
+  if (s && s.pFrom){ pc=DATA.content.filter(function(r){ return !NO_DATED[r.net] && (state.net==="all" || r.net===state.net) && r.date && r.date>=s.pFrom && r.date<s.pTo; }); }
+  renderAll(c, pc, s);
+}
+
+function renderGK(s){
+  var card=document.getElementById("gk-card");
+  var W=DATA.weekly.filter(function(p){ return p.gk; });
+  if (!W.length || !s){ card.style.display="none"; return; }
+  var cols = state.period==="all" ? W : overlap(W, s.from, s.to);
+  var pcols = s.pFrom ? overlap(W, s.pFrom, s.pTo).filter(function(p){ return cols.indexOf(p)<0; }) : [];
+  card.style.display="";
+  function agg(list, key){
+    var t={regs:0,uniq:0,orders:0,paid:0,revenue:0,any:false};
+    list.forEach(function(p){ var g=p.gk[key]; if (!g) return; t.any=true; ["regs","uniq","orders","paid","revenue"].forEach(function(k){ if (ok(g[k])) t[k]+=g[k]; }); });
+    return t;
+  }
+  var key = state.net==="all" ? "total" : state.net;
+  var cur=agg(cols,key), prev=agg(pcols,key);
+  function tile(lbl, v, pv, money){
+    var d=""; if (pcols.length && prev.any && pv>0){ var ch=(v-pv)/pv*100; d='<div class="t-sub '+(ch>0?"pos":ch<0?"neg":"")+'">'+(ch>0?"↑ ":ch<0?"↓ ":"")+pct(Math.abs(ch),0)+'%</div>'; }
+    return '<div><div class="t-label">'+lbl+'</div><div class="t-val">'+(cur.any?fmt(v)+(money?" ₽":""):"—")+'</div>'+d+'</div>';
+  }
+  var html='<div class="sum-tiles">'+tile("Регистрации всего",cur.regs,prev.regs)+tile("Уникальные регистрации",cur.uniq,prev.uniq)+tile("Заявки на покупку",cur.orders,prev.orders)+tile("Оплаты",cur.paid,prev.paid)+tile("Выручка",cur.revenue,prev.revenue,true)+
+    tile("Средний чек", cur.paid?cur.revenue/cur.paid:0, prev.paid?prev.revenue/prev.paid:0, true)+'</div>';
+  if (state.net==="all"){
+    var nets=["tg","max","vk","ig","pin","other"].map(function(n){ var a=agg(cols,n); return {n:n,a:a}; }).filter(function(x){ return x.a.any; });
+    nets.sort(function(a,b){ return b.a.revenue-a.a.revenue || b.a.orders-a.a.orders; });
+    html+='<div class="table-scroll"><table class="ftable"><thead><tr><th>Площадка</th><th>Регистрации всего</th><th>Уникальные</th><th>Заявки на покупку</th><th>Оплаты</th><th>Выручка</th><th>Заявки → оплаты</th></tr></thead><tbody>'+
+      nets.map(function(x){ return '<tr><td>'+(NETS[x.n]||"Другое")+'</td><td>'+fmt(x.a.regs)+'</td><td>'+fmt(x.a.uniq)+'</td><td>'+fmt(x.a.orders)+'</td><td>'+fmt(x.a.paid)+'</td><td>'+fmt(x.a.revenue)+' ₽</td><td>'+(x.a.orders?pct(x.a.paid/x.a.orders*100)+"%":"—")+'</td></tr>'; }).join("")+'</tbody></table></div>';
+  }
+  html+='<div class="note">По меткам utm_source=smm в GetCourse, неделя по дате заявки. Регистрации всего: бесплатные заказы (вебинары, марафоны, лид-магниты). Уникальные: сколько разных людей за ними стоит. Заявки на покупку: заказы с ценой. Лиды = уникальные регистрации + заявки. Это нижняя граница: люди без метки сюда не попадают.</div>';
+  document.getElementById("gk-sub").textContent=(state.period==="all"?"всё время":s.title)+(cols.length&&state.period!=="week"?" · недели: "+cols.map(function(p){ return dayRange(p.start,p.end); }).join(", "):"");
+  document.getElementById("gk").innerHTML=html;
+}
+
+/* MAX дублирует Telegram и не даёт статистики по постам, у Pinterest показы без дат:
+   их публикации не участвуют в анализе по периодам */
+var NO_DATED = { max:1, pin:1 };
+function renderPins(){
+  var card=document.getElementById("pins-card");
+  if (state.net!=="all" && state.net!=="pin"){ card.style.display="none"; return; }
+  var pins=DATA.content.filter(function(r){ return r.net==="pin" && ok(r.views); }).sort(function(a,b){ return b.views-a.views; });
+  card.style.display = pins.length ? "" : "none";
+  var lim = state.net==="pin" ? 15 : 5;
+  document.getElementById("pins").innerHTML='<div class="pin-list">'+pins.slice(0,lim).map(function(p,i){
+    var t=String(p.topic||"Без названия").replace(/\s*\(показы[^)]*\)\s*$/i,"");
+    return '<div class="pin-row"><span class="n">'+(i+1)+'</span><div class="t">'+esc(t)+(p.note?'<small>'+esc(p.note)+'</small>':'')+'</div><div class="v">'+fmt(p.views)+'<small>показов</small></div></div>';
+  }).join("")+'</div>';
+}
+
+/* ===== Все публикации ===== */
+var PCOLS=[
+  ["date","Дата","l"],["net","Сеть","l"],["formatRaw","Формат","l"],["topic","Тема","l topic"],
+  ["views","Просмотры",""],["likes","Лайки / реакции",""],["comments","Комм.",""],["reposts","Репосты",""],
+  ["saves","Сохр.",""],["subs","Подписки",""],["clicks","Переходы",""],["er","ER",""],["note","Вывод","l note"]
+];
+function likesOf(r){ return ok(r.likes)?r.likes:r.reactions; }
+function cellVal(r,k){ return k==="likes" ? likesOf(r) : k==="er" ? erPost([r]) : r[k]; }
+function sumK(rows,k){ var v=rows.map(function(r){ return cellVal(r,k); }).filter(ok); return v.length ? v.reduce(function(a,b){return a+b;},0) : NaN; }
+function renderAll(c, pc, s){
+  var q=state.q.trim().toLowerCase();
+  var rows=c.filter(function(r){ return !q || (String(r.topic)+" "+String(r.note)+" "+String(r.formatRaw)).toLowerCase().indexOf(q)>=0; });
+  var where = s ? s.title : "все даты";
+  document.getElementById("all-sub").textContent = where+" · "+(state.net==="all"?"все соцсети":NETS[state.net])+" · "+rows.length+" "+plural(rows.length,"публикация","публикации","публикаций")+" · нажмите на заголовок столбца, чтобы отсортировать";
+  var T=[["Публикаций",function(x){ return x.length; }],["Просмотры",function(x){ return sumK(x,"views"); }],["Лайки / реакции",function(x){ return sumK(x,"likes"); }],
+    ["Комментарии",function(x){ return sumK(x,"comments"); }],["Репосты",function(x){ return sumK(x,"reposts"); }],["Сохранения",function(x){ return sumK(x,"saves"); }],
+    ["Подписки",function(x){ return sumK(x,"subs"); }],["Переходы",function(x){ return sumK(x,"clicks"); }],["ER",function(x){ return erPost(x); }]];
+  var first=null; DATA.content.forEach(function(r){ if (r.date && (!first || r.date<first)) first=r.date; });
+  var cmp = pc && !q && pc.length && s && s.pFrom && first && first<=s.pFrom ? pc : null;
+  document.getElementById("all-sum").innerHTML=T.map(function(t){
+    var v=t[1](rows), pv=cmp?t[1](cmp):NaN, isEr=t[0]==="ER", d="";
+    if (ok(v)&&ok(pv)&&pv>0){ var ch=isEr? v-pv : (v-pv)/pv*100; d='<div class="t-sub '+(ch>0?"pos":ch<0?"neg":"")+'">'+(ch>0?"↑ ":ch<0?"↓ ":"")+pct(Math.abs(ch),isEr?1:0)+(isEr?" п.п.":"%")+'</div>'; }
+    return '<div><div class="t-label">'+t[0]+'</div><div class="t-val">'+(ok(v)?(isEr?pct(v)+"%":fmt(v)):"—")+'</div>'+d+'</div>';
+  }).join("");
+  if (cmp) document.getElementById("all-sub").textContent += " · стрелки сравнивают с предыдущим таким же периодом";
+  var k=state.sort, dir=state.dir;
+  rows=rows.slice().sort(function(a,b){
+    var x=k==="date"?(a.date?a.date.getTime():NaN):cellVal(a,k), y=k==="date"?(b.date?b.date.getTime():NaN):cellVal(b,k);
+    if (typeof x==="string"||typeof y==="string"){ return String(x||"").localeCompare(String(y||""),"ru")*dir; }
+    if (!ok(x)&&!ok(y)) return a.order-b.order; if (!ok(x)) return 1; if (!ok(y)) return -1;
+    return (x-y)*dir || (a.order-b.order);
+  });
+  var best={}; ["views","likes","comments","reposts","saves","subs","clicks"].forEach(function(m){ var mx=-1; rows.forEach(function(r){ var v=cellVal(r,m); if (ok(v)&&v>mx) mx=v; }); best[m]=mx>0?mx:null; });
+  var LIM=25, shown=state.showAll?rows:rows.slice(0,LIM);
+  var tbl=document.getElementById("all-table");
+  tbl.innerHTML = rows.length ? '<thead><tr>'+PCOLS.map(function(col){
+      var srt = col[0]===k ? (dir<0?"descending":"ascending") : "none";
+      return '<th class="'+col[2]+'" data-k="'+col[0]+'" aria-sort="'+srt+'" scope="col">'+col[1]+'</th>'; }).join("")+'</tr></thead><tbody>'+
+    shown.map(function(r){
+      return '<tr>'+PCOLS.map(function(col){
+        var m=col[0], v;
+        if (m==="date") return '<td class="l">'+(r.date?dm(r.date):"—")+'</td>';
+        if (m==="net") return '<td class="l">'+esc(NETS[r.net])+'</td>';
+        if (m==="formatRaw"||m==="topic"||m==="note") return '<td class="'+col[2]+'">'+(r[m]?esc(r[m]):'<span class="na">—</span>')+'</td>';
+        v=cellVal(r,m);
+        if (m==="er") return '<td>'+(ok(v)?pct(v)+"%":'<span class="na">—</span>')+'</td>';
+        return '<td'+(best[m]!=null&&v===best[m]&&rows.length>1?' class="best"':'')+'>'+(ok(v)?fmt(v):'<span class="na">—</span>')+'</td>';
+      }).join("")+'</tr>';
+    }).join("")+'</tbody>' : '<tbody><tr><td class="l"><div class="empty">'+(q?"Ничего не нашлось":"В журнале «Контент» нет публикаций за этот период")+'</div></td></tr></tbody>';
+  document.getElementById("all-more").innerHTML = rows.length>LIM ? '<button class="more" type="button" id="all-toggle">'+(state.showAll?"Свернуть":"Показать все "+rows.length)+'</button>' : "";
 }
 
 /* ===== Подписки, отписки, прирост, публикации ===== */
@@ -924,7 +1159,7 @@ function renderFlow(s){
   var card=document.getElementById("flow-card"), box=document.getElementById("flow");
   if (!s){ card.style.display="none"; return; }
   var rows=selNets().map(function(n){
-    return { n:n, subs:val(s.cur,n,"subs"), unsubs:val(s.cur,n,"unsubs"), growth:val(s.cur,n,"growth"), pubs:pubsOf(s.cur,n) };
+    return { n:n, subs:val(s.cur,n,"subs"), unsubs:val(s.cur,n,"unsubs"), growth:val(s.cur,n,"growth"), pubs: NO_DATED[n] ? {total:NaN} : pubsOf(s.cur,n) };
   });
   document.getElementById("flow-sub").textContent=s.title+(state.period==="all"?" · сумма за все периоды":"");
   if (state.net!=="all"){                       // одна соцсеть — только те показатели, что есть в таблице
@@ -978,14 +1213,15 @@ function b(s){ return "<b>"+s+"</b>"; }
 function words(s){
   var P=state.period, c=s.cur[s.cur.length-1], pv=s.prev&&s.prev[0];
   return {
-    during: P==="week" ? "за неделю" : P==="month" ? "за "+MON_NOM[c.start.getMonth()] : P==="custom" ? "за период" : s.since,
-    thanPrev: !pv ? "" : P==="week" ? "чем на прошлой неделе" : P==="custom" ? "чем за такой же период до этого" : "чем в "+MON_PREP[pv.start.getMonth()],
+    during: P==="week" ? "за неделю" : P==="month" ? "за "+MON_NOM[c.start.getMonth()] : P==="range" ? "за выбранные недели" : s.since,
+    thanPrev: !pv ? "" : P==="week" ? "чем на прошлой неделе" : P==="range" ? "чем в предыдущие недели" : "чем в "+MON_PREP[pv.start.getMonth()],
     streak: function(k){ return P==="month" ? k+"-й месяц подряд" : k+"-ю неделю подряд"; }
   };
 }
 /* История показателя сети по периодам той же длины — для «N-й месяц подряд» */
 function hist(n, m){
-  var G = (state.period==="week"||state.period==="custom") ? DATA.weekly : DATA.monthly;
+  var G = state.period==="month" ? DATA.monthly : DATA.weekly;
+  if (state.histEnd!=null) G=G.slice(0, state.histEnd+1);
   return G.map(function(p){ return val([p],n,m); });
 }
 /* Сколько последних значений подряд снижается (возвращает сами значения) */
@@ -1001,8 +1237,8 @@ function risingTail(a){
 }
 /* Сколько последних периодов подряд сеть теряла подписчиков */
 function lossStreak(n){
-  var G = (state.period==="week"||state.period==="custom") ? DATA.weekly : DATA.monthly, k=0;
-  for (var i=G.length-1; i>=0; i--){
+  var G = state.period==="month" ? DATA.monthly : DATA.weekly, k=0;
+  for (var i=(state.histEnd!=null?state.histEnd:G.length-1); i>=0; i--){
     var g=val([G[i]],n,"growth");
     if (!ok(g) && i>0){ var a=val([G[i]],n,"followers"), c=val([G[i-1]],n,"followers"); if (ok(a)&&ok(c)) g=a-c; }
     if (ok(g) && g<0) k++; else break;
@@ -1039,6 +1275,7 @@ function renderEff(s){
 
 /* Выводы */
 function insights(s){
+  if (!s.cur.length) return [];
   var w=words(s), out=[], rows=effRows(s), tl=leadsTotal(s.cur);
   function byKey(k){ return rows.filter(function(r){ return ok(r[k]); }); }
   if (state.net==="all"){
@@ -1096,6 +1333,7 @@ function insights(s){
 
 /* Тревожные флажки */
 function flags(s, contentCount){
+  if (!s.cur.length) return [];
   var w=words(s), out=[];
   function add(level, title, hint){ out.push({ level:level, title:title, hint:hint }); }
   selNets().forEach(function(n){
@@ -1121,9 +1359,9 @@ function flags(s, contentCount){
     if (ok(c.clicks) && c.clicks>=20 && ok(c.leads) && c.leads===0)
       add("high", N+": "+b(fmt(c.clicks)+" "+plural(c.clicks,"переход","перехода","переходов")+" на сайт")+" "+w.during+" — и "+b("0 лидов"),
         "Люди доходят до сайта, но не оставляют заявку. Проверьте, есть ли на странице понятная форма и призыв.");
-    if (ok(c.pubs) && c.pubs===0) add("mid", N+": нет публикаций "+w.during, "");
+    if (!NO_DATED[n] && ok(c.pubs) && c.pubs===0) add("mid", N+": нет публикаций "+w.during, "");
   });
-  if (contentCount<3) add("info", "В журнале «Контент» "+(contentCount?contentCount+" "+plural(contentCount,"публикация","публикации","публикаций"):"нет публикаций")+" "+w.during,
+  if (contentCount<3 && !NO_DATED[state.net]) add("info", "В журнале «Контент» "+(contentCount?contentCount+" "+plural(contentCount,"публикация","публикации","публикаций"):"нет публикаций")+" "+w.during,
     "Пока журнал почти пуст, топ публикаций и сравнение форматов мало что говорят. Вносите хотя бы основные посты.");
   var order={high:0,mid:1,info:2};
   return out.sort(function(a,b){ return order[a.level]-order[b.level]; });
@@ -1143,32 +1381,6 @@ function renderInsights(s, contentCount){
   }).join("") : '<div class="flag ok-flag"><span class="dot"></span><div><div class="f-title">Тревожных сигналов нет</div></div></div>';
 }
 
-/* ===== Выбор периода ===== */
-function renderPick(s){
-  var el=document.getElementById("period-pick"), W=DATA.weekly, M=DATA.monthly, P=state.period;
-  function opts(list, sel, label){ return list.map(function(p,i){ return '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(label(p))+'</option>'; }).reverse().join(""); }
-  var wLabel=function(p){ return dayRange(p.start,p.end); }, mLabel=function(p){ return MON_NOM[p.start.getMonth()]+" "+p.start.getFullYear(); };
-  if (P==="week" && W.length){
-    var wi = W.indexOf(s && s.cur[0]);
-    el.innerHTML='<select data-pick="pickW" aria-label="Неделя">'+opts(W, wi, wLabel)+'</select>';
-  } else if (P==="month" && M.length){
-    var mi = M.indexOf(s && s.cur[0]);
-    el.innerHTML='<select data-pick="pickM" aria-label="Месяц">'+opts(M, mi, mLabel)+'</select>';
-  } else if (P==="custom" && W.length && s){
-    el.innerHTML='с <select data-pick="cFrom" aria-label="С недели">'+opts(W, s.range[0], function(p){ return p.start.getDate()+" "+MON_GEN[p.start.getMonth()]; })+'</select>'+
-      ' по <select data-pick="cTo" aria-label="По неделю">'+opts(W, s.range[1], function(p){ var e=new Date(p.end-86400000); return e.getDate()+" "+MON_GEN[e.getMonth()]; })+'</select>';
-  } else {
-    el.textContent = s ? s.title : "";
-  }
-}
-document.getElementById("period-pick").addEventListener("change", function(e){
-  var k=e.target.getAttribute("data-pick"); if (!k) return;
-  state[k]=+e.target.value;
-  if (k==="cFrom" && state.cTo==null) state.cTo=lastDoneWeek(DATA.weekly);
-  if (k==="cTo" && state.cFrom==null) state.cFrom=Math.max(0, lastDoneWeek(DATA.weekly)-3);
-  render();
-});
-
 /* ===== Управление ===== */
 function seg(id, field){
   var el=document.getElementById(id);
@@ -1180,18 +1392,59 @@ function seg(id, field){
   });
 }
 seg("net","net"); seg("period","period");
-document.getElementById("refresh").addEventListener("click", refresh);
+document.getElementById("period").addEventListener("click", function(){ state.off=0; state.showAll=false; render(); });
+document.getElementById("net").addEventListener("click", function(){ state.showAll=false; });
+function stepBy(k){
+  if (state.period==="range"){
+    ensureRange(); var len=Math.round((dayStart(state.rTo)-dayStart(state.rFrom))/DAY)+1;
+    state.rFrom=addDays(state.rFrom,k*len); state.rTo=addDays(state.rTo,k*len);
+  } else state.off=Math.max(0,state.off-k);
+  state.showAll=false; render();
+}
+document.getElementById("step-prev").addEventListener("click", function(){ stepBy(-1); });
+document.getElementById("step-next").addEventListener("click", function(){ stepBy(1); });
+["r-from","r-to"].forEach(function(id){
+  document.getElementById(id).addEventListener("change", function(e){
+    var d=fromIso(e.target.value); if (!d) return;
+    if (id==="r-from") state.rFrom=d; else state.rTo=d;
+    if (state.rFrom>state.rTo){ var t=state.rFrom; state.rFrom=state.rTo; state.rTo=t; }
+    state.showAll=false; render();
+  });
+});
+document.getElementById("range").addEventListener("click", function(e){
+  var b=e.target.closest(".qb"); if (!b) return;
+  var n=+b.getAttribute("data-q"); state.rTo=lastDataDay(); state.rFrom=addDays(state.rTo,-(n-1)); state.showAll=false; render();
+});
+document.getElementById("all-card").addEventListener("click", function(e){
+  var th=e.target.closest("th[data-k]");
+  if (th){ var k=th.getAttribute("data-k"); if (state.sort===k) state.dir*=-1; else { state.sort=k; state.dir=(k==="date"||/views|likes|comments|reposts|saves|subs|clicks|er/.test(k))?-1:1; } render(); return; }
+  if (e.target.id==="all-toggle"){ state.showAll=!state.showAll; render(); }
+});
+var qt; document.getElementById("all-q").addEventListener("input", function(e){ clearTimeout(qt); qt=setTimeout(function(){ state.q=e.target.value; state.showAll=false; render(); },180); });
+document.getElementById("to-all").addEventListener("click", function(){ var el=document.getElementById("all-card"); try{ el.scrollIntoView({behavior:"smooth",block:"start"}); }catch(x){ el.scrollIntoView(); } });
+document.getElementById("refresh").addEventListener("click", function(){
+  if (window.parent && window.parent!==window){ try{ window.parent.postMessage({type:"vastu-csv-refresh"},"*"); }catch(e){} }
+  refresh();
+});
+/* Платформа присылает свежие листы таблицы (через коннектор Google Sheets или общую копию) */
+window.addEventListener("message", function(e){
+  var m=e.data||{};
+  if (e.source!==window.parent) return;
+  if (m.type==="vastu-csv" && m.csv && (m.csv.weekly||m.csv.monthly)){
+    if (applyCSV(m.csv, new Date(m.csv.at||Date.now()), true)){ try{ localStorage.setItem(CACHE_KEY, JSON.stringify(m.csv)); }catch(x){} render(); }
+  }
+  if (m.type==="vastu-csv-status"){
+    var b=document.getElementById("refresh"); b.classList.toggle("busy", !!m.busy);
+    var n=document.getElementById("src-note"); if(n){ n.textContent=m.err||""; n.style.display=m.err?"":"none"; }
+  }
+});
+if (window.parent && window.parent!==window){ try{ window.parent.postMessage({type:"vastu-csv-ready"},"*"); }catch(e){} }
 var rt, lastW=window.innerWidth;
 window.addEventListener("resize", function(){ if (window.innerWidth===lastW) return; lastW=window.innerWidth; clearTimeout(rt); rt=setTimeout(render,120); });
 
 loadEmbedded();
 render();
 refresh(); // при открытии тихо пробуем подтянуть свежие цифры из таблицы
-// автообновление: каждые 10 минут, пока вкладка открыта, и сразу при возвращении на неё
-var lastRefresh=Date.now();
-function autoRefresh(){ if (document.hidden) return; lastRefresh=Date.now(); refresh(); }
-setInterval(autoRefresh, 10*60*1000);
-document.addEventListener("visibilitychange", function(){ if (!document.hidden && Date.now()-lastRefresh>60*1000) autoRefresh(); });
 })();
 </script>
 </body>
