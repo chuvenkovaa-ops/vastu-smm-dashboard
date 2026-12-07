@@ -873,8 +873,8 @@ AFTER.dashboard = function(){
 var SL = window.SLIDES || {count:0, sections:[]};
 var slide = 1;
 try{ slide = Math.min(SL.count, Math.max(1, +(localStorage.getItem(KEY+":slide")||1))) || 1; }catch(e){}
-function slideSrc(n){ return "slides2/s-"+String(n).padStart(3,"0")+".webp"; }
-function thumbSrc(n){ return "slides2/t-"+String(n).padStart(3,"0")+".webp"; }
+function slideSrc(n){ return "slides/s-"+String(n).padStart(3,"0")+".jpg"; }
+function thumbSrc(n){ return "slides/s-"+String(n).padStart(3,"0")+".jpg"; }
 function curSection(){ var s=null; SL.sections.forEach(function(x){ if(x[2]<=slide) s=x; }); return s; }
 VIEWS.strategy = function(){
   if(!SL.count) return head("Стратегия","SMM-стратегия VASTU HOME","Слайды не найдены. Соберите их скриптом tools/build_slides.py.");
