@@ -195,6 +195,7 @@
       <button data-v="max" aria-pressed="false">MAX</button>
       <button data-v="pin" aria-pressed="false">Pinterest</button>
       <button data-v="vk" aria-pressed="false">ВКонтакте</button>
+      <button data-v="yt" aria-pressed="false">YouTube</button>
     </div>
     <div class="seg" id="period" role="group" aria-label="Период">
       <button data-v="week" aria-pressed="true">неделя</button>
@@ -413,12 +414,12 @@ var PUBLISHED = { weekly: "", monthly: "", content: "" };
 var SHEET_NAMES = {
   weekly:  ["Еженедельная статистика", "еженедельная статистика"],
   monthly: ["Ежемесячная статистика", "ежемесячная статистика"],
-  content: ["Контент", "контент"]
+  content: ["Контент", "контент"], gk:["GetCourse"]
 };
-var CACHE_KEY = "vastu-dashboard-cache-v2";
+var CACHE_KEY = "vastu-dashboard-cache-v3";
 
 /* ===== Справочники ===== */
-var NETS = { ig:"Instagram", tg:"Telegram", max:"MAX", pin:"Pinterest", vk:"ВКонтакте" };
+var NETS = { ig:"Instagram", tg:"Telegram", max:"MAX", pin:"Pinterest", vk:"ВКонтакте", yt:"YouTube" };
 var NET_IDS = Object.keys(NETS);
 function netKey(s){
   s = String(s||"").toLowerCase().replace(/[^a-zа-яё]/g,"");
@@ -428,6 +429,7 @@ function netKey(s){
   if (/^(max$|макс$)/.test(s)) return "max";
   if (/^(tg$|тг$|telegr|телегр)/.test(s)) return "tg";
   if (/^(pinterest|пинтерест)/.test(s)) return "pin";
+  if (/^(youtube|ютуб|yt$)/.test(s)) return "yt";
   return null; // другие сети в таблице игнорируем
 }
 var FORMATS = [
@@ -503,6 +505,8 @@ function metricKey(name){
   if (/переход|нажати/.test(l)) return "clicks";
   if (/истори|stories|сторис/.test(l)) return "stories";
   if (l.indexOf("количество постов")>=0) return "posts";
+  if (l.indexOf("время просмотра")===0) return "watchHours";
+  if (l.indexOf("количество видео")>=0) return "pubs";
   if (l.indexOf("количество публикаций")>=0) return "pubs";
   return null;
 }
@@ -550,7 +554,7 @@ function wide(text, kind, keepAll){
 }
 
 /* ===== Лист GetCourse: заявки, оплаты и выручка из SMM по неделям ===== */
-var GK_NET = { "instagram":"ig", "telegram":"tg", "вконтакте":"vk", "vk":"vk", "max":"max", "pinterest":"pin" };
+var GK_NET = { "instagram":"ig", "telegram":"tg", "вконтакте":"vk", "vk":"vk", "max":"max", "pinterest":"pin", "youtube":"yt" };
 function gkTable(text){
   var rows=parseCSV(text), out=[]; if (!rows.length) return out;
   var h=-1; for (var i=0;i<Math.min(rows.length,5);i++) if (/недел/i.test(rows[i][0]||"")) { h=i; break; }
@@ -677,8 +681,8 @@ function refresh(){
   var btn=document.getElementById("refresh");
   if (btn.classList.contains("busy")) return;
   btn.classList.add("busy");
-  Promise.all([fetchSheet("weekly"), fetchSheet("monthly"), fetchSheet("content")]).then(function(res){
-    var csv={ weekly:res[0], monthly:res[1], content:res[2], at:Date.now() };
+  Promise.all([fetchSheet("weekly"), fetchSheet("monthly"), fetchSheet("content"), fetchSheet("gk")]).then(function(res){
+    var csv={ weekly:res[0], monthly:res[1], content:res[2], gk:res[3], at:Date.now() };
     if (applyCSV(csv, new Date(csv.at), true)){
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(csv)); } catch(e){}
       render();
@@ -902,7 +906,7 @@ function chartSeries(m){
     var v=0, any=false;
     nets.forEach(function(n){
       var x = m==="reachX" ? reachIn(p,n) : (p.nets[n]||{})[m];
-      if (!ok(x) && m==="followers" && state.net==="all"){        // пропуск у одной сети — берём ближайшее значение
+      if (!ok(x) && m==="followers" && state.net==="all" && n!=="yt"){        // пропуск у одной сети — берём ближайшее значение
         for (var d=1; d<cols.length && !ok(x); d++) x=[cols[i-d],cols[i+d]].map(function(q){ return q&&(q.nets[n]||{})[m]; }).filter(ok)[0];
       }
       if (ok(x)){ v+=x; any=true; }
@@ -971,8 +975,8 @@ function render(){
 
     document.getElementById("kpi-followers").innerHTML=kpiHTML("Подписчики", fmt(f.v), fDelta);
     document.getElementById("kpi-leads").innerHTML=kpiHTML("Лиды", fmt(l.v), allCtx || deltaHTML(l.c,l.p,s.ctx,false,s.prev?null:s.noPrev));
-    document.getElementById("kpi-reach").innerHTML=kpiHTML("Охваты", fmt(r.v), allCtx || deltaHTML(r.c,r.p,s.ctx,false,s.prev?null:s.noPrev),
-      state.net==="all" ? "охват ВКонтакте, ≈ охват Telegram, просмотры Instagram, MAX, Pinterest" : reachKind(state.net));
+    document.getElementById("kpi-reach").innerHTML=kpiHTML(state.net==="yt"?"Просмотры":"Охваты", fmt(r.v), allCtx || deltaHTML(r.c,r.p,s.ctx,false,s.prev?null:s.noPrev),
+      state.net==="all" ? "охват ВКонтакте, ≈ охват Telegram, просмотры Instagram, MAX, Pinterest, YouTube" : reachKind(state.net));
 
     var e=erStats(s.cur), ep=s.prev?erStats(s.prev):{v:NaN};
     var erNote = !e.used.length ? (state.net==="vk"||state.net==="max" ? "вовлечённости по этой сети в таблице нет" : "")
@@ -998,7 +1002,7 @@ function render(){
   if (s && s.from) c=c.filter(function(r){ return r.date && r.date>=s.from && r.date<s.to; });
   renderInsights(s, c.length);
   renderGK(s);
-  var noPosts = !!NO_DATED[state.net];
+  var noPosts = !!NO_DATED[state.net] || (state.net==="yt" && !DATA.content.some(function(r){return r.net==="yt";}));
   ["mix","bars","top","all"].forEach(function(cl){ var el=document.querySelector("section.card."+cl); if(el) el.style.display = noPosts ? "none" : ""; });
   document.getElementById("max-note").style.display = state.net==="max" ? "" : "none";
   renderPins();
@@ -1065,7 +1069,7 @@ function renderGK(s){
   var html='<div class="sum-tiles">'+tile("Регистрации всего",cur.regs,prev.regs)+tile("Уникальные регистрации",cur.uniq,prev.uniq)+tile("Заявки на покупку",cur.orders,prev.orders)+tile("Оплаты",cur.paid,prev.paid)+tile("Выручка",cur.revenue,prev.revenue,true)+
     tile("Средний чек", cur.paid?cur.revenue/cur.paid:0, prev.paid?prev.revenue/prev.paid:0, true)+'</div>';
   if (state.net==="all"){
-    var nets=["tg","max","vk","ig","pin","other"].map(function(n){ var a=agg(cols,n); return {n:n,a:a}; }).filter(function(x){ return x.a.any; });
+    var nets=["tg","max","vk","ig","pin","yt","other"].map(function(n){ var a=agg(cols,n); return {n:n,a:a}; }).filter(function(x){ return x.a.any; });
     nets.sort(function(a,b){ return b.a.revenue-a.a.revenue || b.a.orders-a.a.orders; });
     html+='<div class="table-scroll"><table class="ftable"><thead><tr><th>Площадка</th><th>Регистрации всего</th><th>Уникальные</th><th>Заявки на покупку</th><th>Оплаты</th><th>Выручка</th><th>Заявки → оплаты</th></tr></thead><tbody>'+
       nets.map(function(x){ return '<tr><td>'+(NETS[x.n]||"Другое")+'</td><td>'+fmt(x.a.regs)+'</td><td>'+fmt(x.a.uniq)+'</td><td>'+fmt(x.a.orders)+'</td><td>'+fmt(x.a.paid)+'</td><td>'+fmt(x.a.revenue)+' ₽</td><td>'+(x.a.orders?pct(x.a.paid/x.a.orders*100)+"%":"—")+'</td></tr>'; }).join("")+'</tbody></table></div>';
@@ -1167,7 +1171,8 @@ function renderFlow(s){
     if (ok(r.subs)) tiles.push(["Подписались", fmt(r.subs), ""]);
     if (ok(r.unsubs)) tiles.push(["Отписались", fmt(r.unsubs), ""]);
     if (ok(r.growth)) tiles.push(["Прирост", signed(r.growth), ""]);
-    if (ok(r.pubs.total)) tiles.push(["Публикаций", fmt(r.pubs.total), pubsSplit(r.pubs)]);
+    if (ok(r.pubs.total)) tiles.push([state.net==="yt"?"Видео":"Публикаций", fmt(r.pubs.total), pubsSplit(r.pubs)]);
+    if (state.net==="yt"){ var wh=val(s.cur,"yt","watchHours"), en=val(s.cur,"yt","engagement"); if(ok(wh)) tiles.push(["Время просмотра",fmt(wh)+" ч",""]); if(ok(en)) tiles.push(["Взаимодействия",fmt(en),"Лайки, комментарии, репосты"]); }
     card.style.display = tiles.length ? "" : "none";
     box.innerHTML='<div class="tiles">'+tiles.map(function(x){
       return '<div><div class="t-label">'+x[0]+'</div><div class="t-val">'+x[1]+'</div>'+(x[2]?'<div class="t-sub">'+x[2]+'</div>':"")+'</div>'; }).join("")+'</div>';
@@ -1247,7 +1252,7 @@ function lossStreak(n){
 }
 function arrows(a){ return a.map(fmt).join(" → "); }
 
-/* Эффективность: всегда все пять сетей, чтобы было с чем сравнивать */
+/* Эффективность: всегда все сети, чтобы было с чем сравнивать */
 function effRows(s){
   var tl=leadsTotal(s.cur), fl=sum(NET_IDS,function(n){ return val(s.cur,n,"followers"); });
   return NET_IDS.map(function(n){
