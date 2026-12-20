@@ -1310,6 +1310,7 @@ function wkPrev(w,key){
   var p=(w.prev||{})[key]; return (p===""||p==null)?null:p;
 }
 var WK_SECTIONS = [["done","Сделано за неделю"],["plan","План на эту неделю"],["questions","Вопросы к команде"]];
+function wkSections(w){ var day=new Date((w.start||w.end||"")+"T12:00:00").getDay(); return WK_SECTIONS.filter(function(s){ return !(day===1 && s[0]==="done") && !(day===5 && s[0]==="plan"); }); }
 var repMode = "week";
 try{ var _rm=localStorage.getItem(KEY+":repmode"); if(_rm==="week"||_rm==="month") repMode=_rm; }catch(e){}
 var wkOpen = null;
@@ -1354,7 +1355,7 @@ function weekView(w){
      '<button class="btn" type="button" data-wk-edit="'+w.id+'">Редактировать</button>'+
      '<button class="btn" type="button" data-wk-copy="'+w.id+'">'+ico("copy")+'Текст для чата</button></div></div>'+
    '<h3 style="margin:4px 0 10px">Цифры недели</h3>'+weekNums(w)+'</section>'+
-   '<div class="grid wk-cols">'+WK_SECTIONS.map(function(s){
+   '<div class="grid wk-cols">'+wkSections(w).map(function(s){
      var l=wkLines(w[s[0]]);
      var list = s[0]==="questions" ? '<ol class="wk-q">'+l.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ol>'
        : '<ul class="list'+(s[0]==="done"?' pos':'')+'" style="margin-top:8px">'+l.map(function(x){return '<li class="small">'+esc(x)+'</li>';}).join("")+'</ul>';
@@ -1366,7 +1367,7 @@ function weekText(w){
   var vals=w.nums||{}, f=WK_METRICS.filter(function(m){ var v=vals[m[0]]; return v!==""&&v!=null; });
   if(f.length) t+="\nЦифры:\n"+f.map(function(m){ var p=wkPrev(w,m[0]); return "— "+wkLabel(m)+": "+vals[m[0]]+(p!=null?" (было "+p+")":""); }).join("\n");
   if(w.numsNote) t+="\n\nВыводы:\n"+wkLines(w.numsNote).join("\n");
-  WK_SECTIONS.forEach(function(s){ var l=wkLines(w[s[0]]); if(l.length) t+="\n\n"+s[1]+":\n"+l.map(function(x,i){ return (s[0]==="questions"?(i+1)+". ":"— ")+x; }).join("\n"); });
+  wkSections(w).forEach(function(s){ var l=wkLines(w[s[0]]); if(l.length) t+="\n\n"+s[1]+":\n"+l.map(function(x,i){ return (s[0]==="questions"?(i+1)+". ":"— ")+x; }).join("\n"); });
   return t;
 }
 function openWeek(w,isNew){
@@ -1377,13 +1378,17 @@ function openWeek(w,isNew){
     WK_METRICS.map(function(m){ return '<div class="field"><label for="wk-'+m[0]+'">'+esc(wkLabel(m))+'</label><input type="number" step="any" id="wk-'+m[0]+'" value="'+(vals[m[0]]==null?"":vals[m[0]])+'"></div>'; }).join("")+
     '<div class="field full"><label for="wk-numsNote">Выводы по площадкам</label><textarea id="wk-numsNote" style="min-height:150px">'+esc(w.numsNote||"")+'</textarea><p class="hint">Каждый канал с новой строки: в начале значок ↑ рост · ↓ проблема · → в работе, затем «Канал — текст». Первая строка без значка — вводная.</p></div></div>'+
    '<h3>Задачи</h3><p class="hint" style="margin:-8px 0 0">Каждый пункт с новой строки</p><div class="form-grid">'+
-    WK_SECTIONS.map(function(s){ return '<div class="field full"><label for="wk-'+s[0]+'">'+s[1]+'</label><textarea id="wk-'+s[0]+'" style="min-height:110px">'+esc(w[s[0]]||"")+'</textarea></div>'; }).join("")+'</div>'+
+    WK_SECTIONS.map(function(s){ return '<div class="field full" data-wk-section="'+s[0]+'"><label for="wk-'+s[0]+'">'+s[1]+'</label><textarea id="wk-'+s[0]+'" style="min-height:110px">'+esc(w[s[0]]||"")+'</textarea></div>'; }).join("")+'</div>'+
    '<div class="modal-foot">'+(isNew?'<span></span>':'<button type="button" class="btn danger" id="wk-del">Удалить неделю</button>')+'<button class="btn primary" type="submit">'+ico("check")+'Сохранить</button></div></form></div>';
   var f=document.getElementById("wk-form");
   function autoTitle(){ var a=f.querySelector("#wk-start").value, b=f.querySelector("#wk-end").value, t=f.querySelector("#wk-title-in");
     if(!a||!b||(t.value && !t.dataset.auto)) return;
     var A=a.split("-"), B=b.split("-"), mn=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
     t.value = A[1]===B[1] ? (+A[2])+"–"+(+B[2])+" "+mn[+B[1]-1] : (+A[2])+" "+mn[+A[1]-1]+" – "+(+B[2])+" "+mn[+B[1]-1]; t.dataset.auto="1"; }
+  function updateWeekFields(){ var active=wkSections({start:f.querySelector("#wk-start").value,end:f.querySelector("#wk-end").value}).map(function(s){return s[0];}); f.querySelectorAll("[data-wk-section]").forEach(function(el){el.hidden=active.indexOf(el.dataset.wkSection)<0;}); }
+  updateWeekFields();
+  f.querySelector("#wk-start").addEventListener("change",updateWeekFields);
+  f.querySelector("#wk-end").addEventListener("change",updateWeekFields);
   if(isNew) f.querySelector("#wk-title-in").dataset.auto="1";
   f.querySelector("#wk-start").addEventListener("change",function(e){ var e2=f.querySelector("#wk-end"); if(!e2.value && e.target.value){ var d=new Date(e.target.value+"T12:00:00"); d.setDate(d.getDate()+6); e2.value=iso(d); } autoTitle(); });
   f.querySelector("#wk-end").addEventListener("change",autoTitle);
@@ -1394,7 +1399,7 @@ function openWeek(w,isNew){
     w.title=f.querySelector("#wk-title-in").value.trim()||wkRange(w);
     w.nums={}; WK_METRICS.forEach(function(m){ var v=f.querySelector("#wk-"+m[0]).value; if(v!=="") w.nums[m[0]]=+v; });
     w.numsNote=f.querySelector("#wk-numsNote").value;
-    WK_SECTIONS.forEach(function(s){ w[s[0]]=f.querySelector("#wk-"+s[0]).value; });
+    wkSections(w).forEach(function(s){ w[s[0]]=f.querySelector("#wk-"+s[0]).value; });
     if(isNew){ S.weekly=S.weekly||[]; S.weekly.push(w); }
     wkOpen=w.id; save(); closeModal(); route(true); toast("Неделя сохранена");
   });
@@ -1406,7 +1411,7 @@ function openWeek(w,isNew){
 }
 function weeklyPage(){
   var ws=weeksSorted(), cur=(wkOpen && ws.filter(function(w){return w.id===wkOpen;})[0]) || ws[0];
-  return head("Аналитика и KPI","Отчёты","Планёрки по понедельникам и пятницам: цифры недели, что сделано, план и вопросы к команде.",
+  return head("Аналитика и KPI","Отчёты","Понедельник — план на неделю, пятница — итоги. Цифры и вопросы к команде доступны в обеих планёрках.",
     '<button class="btn primary" type="button" id="wk-new">'+ico("plus")+'Новая планёрка</button>')+
    repSwitch()+
    (ws.length?(function(){var MN=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];var groups=[],idx={};ws.forEach(function(w){var d=(w.start||w.end||"");var y=d.slice(0,4),m=parseInt(d.slice(5,7),10)-1;var key=y+"-"+m;var lab=(m>=0&&MN[m]?MN[m]:"")+" "+y;if(idx[key]==null){idx[key]=groups.length;groups.push({label:lab,items:[]});}groups[idx[key]].items.push(w);});return groups.map(function(g){var op=g.items.some(function(w){return cur&&w.id===cur.id;});return '<details'+(op?' open':'')+' style="margin-top:4px"><summary class="wk-gname" style="cursor:pointer;padding:4px 0">'+esc(g.label)+'</summary><div class="row" style="margin-top:8px">'+g.items.map(function(w){return '<button type="button" class="btn'+(cur&&w.id===cur.id?' primary':'')+'" data-wk="'+w.id+'">'+esc(w.title)+'</button>';}).join("")+'</div></details>';}).join("");})():'')+
