@@ -1340,6 +1340,7 @@ function wkConcl(note){
 function weekNums(w){
   var vals=w.nums||{}, groups=[];
   WK_METRICS.forEach(function(m){ var v=vals[m[0]]; if(v===""||v==null) return; var g=groups.filter(function(x){return x.n===m[1];})[0]; if(!g){ g={n:m[1],items:[]}; groups.push(g); } g.items.push(m); });
+  if(!groups.length && w.numsNote) return wkConcl(w.numsNote);
   if(!groups.length) return '<p class="small muted" style="margin:0">Цифры недели пока не внесены. Нажмите «Редактировать».</p>';
   var detail=w.id==="meeting-2026-12-28";
   var cards=groups.map(function(g){
